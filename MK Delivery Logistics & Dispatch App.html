@@ -47,6 +47,43 @@
 
     <style>
         /* Pure pitch-black theme & sleek metallic scrollbars */
+       /* Owner Admin Mode Styling */
+.admin-badge {
+    background: #ff3b30;
+    color: #fff;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: bold;
+    text-transform: uppercase;
+    margin-left: 8px;
+    vertical-align: middle;
+}
+.admin-toolbar {
+    background: #111;
+    border: 1px dashed #333;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.editable-field {
+    border: 1px dashed #555;
+    background: #1a1a1a;
+    color: #fff;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: inherit;
+    width: 100%;
+}
+.editable-field:focus {
+    border-color: #ff3b30;
+    outline: none;
+}
+
         body {
             font-family: 'Inter', sans-serif;
             background-color: #000000;
@@ -1718,3 +1755,80 @@
     </script>
 </body>
 </html>
+<div class="admin-toolbar">
+    <div>
+        <span style="font-weight: bold; color: #fff;">👑 Owner Portal</span>
+        <span id="adminStatusIndicator" style="color: #888; font-size: 13px; margin-left: 10px;">(Mode: View Only)</span>
+    </div>
+    <div>
+        <button id="adminToggleBtn" onclick="toggleAdminMode()" style="background: #333; color: #fff; border: 1px solid #555; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-weight: bold;">Unlock Owner Edit Mode</button>
+        <button onclick="exportAppData()" style="background: #107c41; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; margin-left: 6px;">Backup Data (JSON)</button>
+    </div>
+</div>
+let isAdminMode = false;
+
+function toggleAdminMode() {
+    isAdminMode = !isAdminMode;
+    const btn = document.getElementById('adminToggleBtn');
+    const indicator = document.getElementById('adminStatusIndicator');
+    
+    if (isAdminMode) {
+        btn.textContent = "Lock Edit Mode";
+        btn.style.background = "#ff3b30";
+        indicator.textContent = "(Mode: LIVE EDITING ENABLED)";
+        indicator.style.color = "#ff3b30";
+        alert("Owner Edit Mode Unlocked! You can now click on parcel details, partner names, prices, or statuses across the app to edit them directly.");
+    } else {
+        btn.textContent = "Unlock Owner Edit Mode";
+        btn.style.background = "#333";
+        indicator.textContent = "(Mode: View Only)";
+        indicator.style.color = "#888";
+        saveAppDataToStorage();
+    }
+    // Refresh UI to show/hide edit inputs
+    renderApp();
+}
+
+// Save application data locally so owner edits aren't lost on refresh
+function saveAppDataToStorage() {
+    const appState = {
+        parcels: window.parcelsData || [],
+        partners: window.partnersData || []
+    };
+    localStorage.setItem('mk_delivery_owner_data', JSON.stringify(appState));
+}
+
+// Export database JSON for safekeeping
+function exportAppData() {
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({
+        parcels: window.parcelsData,
+        partners: window.partnersData
+    }, null, 2));
+    const downloadAnchor = document.createElement('a');
+    downloadAnchor.setAttribute("href", dataStr);
+    downloadAnchor.setAttribute("download", `mk_delivery_backup_${new Date().toISOString().slice(0,10)}.json`);
+    document.body.appendChild(downloadAnchor);
+    downloadAnchor.click();
+    downloadAnchor.remove();
+}
+
+// Function to handle inline edits when admin mode is active
+function makeEditable(value, type, id) {
+    if (!isAdminMode) return value;
+    return `<input type="text" class="editable-field" value="${value}" onchange="updateRecord('${type}', '${id}', this.value)" />`;
+}
+
+function updateRecord(type, id, newValue) {
+    if (type === 'parcel_status') {
+        const p = window.parcelsData.find(item => item.id === id);
+        if (p) p.status = newValue;
+    } else if (type === 'parcel_price') {
+        const p = window.parcelsData.find(item => item.id === id);
+        if (p) p.price = parseFloat(newValue) || 0;
+    } else if (type === 'partner_name') {
+        const partner = window.partnersData.find(item => item.id === id);
+        if (partner) partner.name = newValue;
+    }
+    saveAppDataToStorage();
+    renderApp();
+}
