@@ -1,0 +1,1720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MK Delivery | Island-Wide Courier & Live Dispatch</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Leaflet CSS & JS for Interactive Live Map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        obsidian: {
+                            950: '#000000',
+                            900: '#0A0A0A',
+                            850: '#111111',
+                            800: '#18181B',
+                            700: '#27272A'
+                        },
+                        mkred: {
+                            500: '#EF4444',
+                            600: '#DC2626',
+                            700: '#B91C1C'
+                        },
+                        whatsapp: '#25D366',
+                        tiktok: '#FE2C55'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Pure pitch-black theme & sleek metallic scrollbars */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #000000;
+            color: #F8FAFC;
+            overflow-x: hidden;
+        }
+        .leaflet-container {
+            font-family: 'Inter', sans-serif;
+            z-index: 10;
+            border-radius: 0.75rem;
+            background-color: #09090B;
+        }
+        .leaflet-popup-content-wrapper, .leaflet-popup-tip {
+            background-color: #111111;
+            color: #F8FAFC;
+            border: 1px solid #27272A;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.85); opacity: 0.9; }
+            100% { transform: scale(2.1); opacity: 0; }
+        }
+        .vehicle-pulse {
+            position: relative;
+        }
+        .vehicle-pulse::before {
+            content: '';
+            position: absolute;
+            inset: -5px;
+            border-radius: 9999px;
+            background-color: #EF4444;
+            animation: pulse-ring 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+            z-index: -1;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-black text-zinc-100 selection:bg-mkred-600 selection:text-white">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Top Navigation Header -->
+    <header class="bg-black/95 backdrop-blur-md text-white sticky top-0 z-40 shadow-2xl border-b border-zinc-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Brand Logo (1000047701.jpg + emblem fallback) -->
+                <div class="flex items-center gap-3.5 cursor-pointer group" onclick="switchTab('track')">
+                    <div class="relative w-12 h-12 sm:w-14 sm:h-14 rounded-full overflow-hidden border-2 border-zinc-400/80 shadow-[0_0_15px_rgba(220,38,38,0.45)] bg-black flex items-center justify-center shrink-0 group-hover:border-mkred-500 transition">
+                        <img src="1000047701.jpg" alt="MK Delivery Official Logo" class="w-full h-full object-cover scale-110" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                        <svg style="display:none;" class="w-full h-full p-1" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="50" cy="50" r="46" fill="#000000" stroke="#D4D4D8" stroke-width="4"/>
+                            <text x="50" y="42" text-anchor="middle" fill="#A1A1AA" font-family="Inter, sans-serif" font-weight="900" font-style="italic" font-size="24">MK</text>
+                            <rect x="20" y="46" width="60" height="10" rx="5" fill="#DC2626"/>
+                            <text x="50" y="69" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-weight="800" font-style="italic" font-size="11">MK DELIVERY</text>
+                            <path d="M22 76H74L68 72M74 76L68 80" stroke="#EF4444" stroke-width="3" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-extrabold text-xl sm:text-2xl tracking-tight italic">MK <span class="text-mkred-500">DELIVERY</span></span>
+                            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-mkred-600/20 text-mkred-400 border border-mkred-500/40 uppercase tracking-wider">MU Live</span>
+                        </div>
+                        <p class="text-[11px] text-zinc-400 hidden sm:block">Mauritius Express Courier & Smart Dispatch</p>
+                    </div>
+                </div>
+
+                <!-- Desktop Navigation Tabs -->
+                <nav class="hidden md:flex items-center gap-1 bg-obsidian-900 p-1.5 rounded-xl border border-zinc-800">
+                    <button onclick="switchTab('track')" id="nav-track" class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-bold transition-all bg-mkred-600 text-white shadow-lg shadow-mkred-600/25">
+                        <i data-lucide="map-pin" class="w-4 h-4"></i>
+                        Track & Live Map
+                    </button>
+                    <button onclick="switchTab('partners')" id="nav-partners" class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold transition-all text-zinc-400 hover:text-white hover:bg-zinc-800">
+                        <i data-lucide="briefcase" class="w-4 h-4"></i>
+                        Partner Profiles
+                    </button>
+                    <button onclick="switchTab('book')" id="nav-book" class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold transition-all text-zinc-400 hover:text-white hover:bg-zinc-800">
+                        <i data-lucide="package-plus" class="w-4 h-4"></i>
+                        Book & Customers
+                    </button>
+                    <button onclick="switchTab('driver')" id="nav-driver" class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold transition-all text-zinc-400 hover:text-white hover:bg-zinc-800">
+                        <i data-lucide="car" class="w-4 h-4"></i>
+                        Android Auto
+                    </button>
+                    <button onclick="switchTab('social')" id="nav-social" class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold transition-all text-zinc-400 hover:text-white hover:bg-zinc-800">
+                        <i data-lucide="share-2" class="w-4 h-4"></i>
+                        Social
+                    </button>
+                </nav>
+
+                <!-- Quick Social & Dispatch Actions -->
+                <div class="flex items-center gap-2">
+                    <a href="https://www.tiktok.com/@mkdelivery" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1.5 bg-obsidian-900 hover:bg-zinc-800 text-white px-3 py-2 rounded-xl text-xs font-semibold border border-zinc-700 transition" title="Follow MK Delivery on TikTok">
+                        <svg class="w-4 h-4 text-[#FE2C55]" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+                        </svg>
+                        <span class="hidden lg:inline">@mkdelivery</span>
+                    </a>
+                    <button onclick="openSupportWhatsApp()" class="flex items-center gap-1.5 bg-[#25D366] hover:bg-[#20bd5a] text-black px-3 py-2 rounded-xl text-xs font-extrabold shadow transition">
+                        <i data-lucide="message-circle" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Dispatch WA</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Sub Navigation Bar -->
+            <div class="flex md:hidden items-center gap-1.5 pb-3 overflow-x-auto no-scrollbar">
+                <button onclick="switchTab('track')" id="mob-track" class="mob-nav-btn flex-shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-mkred-600 text-white">
+                    <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> Track Live
+                </button>
+                <button onclick="switchTab('partners')" id="mob-partners" class="mob-nav-btn flex-shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-obsidian-900 border border-zinc-800 text-zinc-300">
+                    <i data-lucide="briefcase" class="w-3.5 h-3.5"></i> Partner Profiles
+                </button>
+                <button onclick="switchTab('book')" id="mob-book" class="mob-nav-btn flex-shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-obsidian-900 border border-zinc-800 text-zinc-300">
+                    <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Customers & Book
+                </button>
+                <button onclick="switchTab('driver')" id="mob-driver" class="mob-nav-btn flex-shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-obsidian-900 border border-zinc-800 text-zinc-300">
+                    <i data-lucide="navigation" class="w-3.5 h-3.5"></i> Android Auto
+                </button>
+                <button onclick="switchTab('social')" id="mob-social" class="mob-nav-btn flex-shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-obsidian-900 border border-zinc-800 text-zinc-300">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> TikTok & Social
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Application Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ========================================================= -->
+        <!-- TAB 1: TRACK PARCEL & LIVE LOCATION                       -->
+        <!-- ========================================================= -->
+        <section id="tab-track" class="space-y-6">
+            <!-- Top Tracking Search & Quick Switcher -->
+            <div class="bg-obsidian-900 rounded-2xl p-5 sm:p-6 shadow-xl border border-zinc-800">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-extrabold text-white">Real-Time Parcel Tracking</h1>
+                        <p class="text-sm text-zinc-400 mt-0.5">Enter a tracking ID or pick an active shipment below to inspect live GPS telemetry & navigation.</p>
+                    </div>
+
+                    <!-- Search Input -->
+                    <form onsubmit="handleTrackSearch(event)" class="flex flex-col sm:flex-row gap-2 w-full lg:w-auto">
+                        <div class="relative flex-1 sm:w-72">
+                            <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="tracking-input" placeholder="e.g. MK-2026-8841" class="w-full pl-10 pr-4 py-2.5 bg-black border border-zinc-700 rounded-xl text-sm font-mono font-semibold uppercase text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-mkred-500 focus:border-mkred-500">
+                        </div>
+                        <button type="submit" class="bg-mkred-600 hover:bg-mkred-500 text-white font-bold px-5 py-2.5 rounded-xl text-sm transition flex items-center justify-center gap-2 shadow-lg shadow-mkred-600/20">
+                            <i data-lucide="radar" class="w-4 h-4"></i>
+                            Track Parcel
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Active Parcels Quick Pills -->
+                <div class="mt-4 pt-4 border-t border-zinc-800/80 flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wider mr-1">Active Shipments:</span>
+                    <div id="active-parcel-pills" class="flex flex-wrap gap-2"></div>
+                </div>
+            </div>
+
+            <!-- Main Grid: Map & Details -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Left Column: Live Map & Timeline -->
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="bg-obsidian-900 rounded-2xl p-4 sm:p-5 shadow-xl border border-zinc-800">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <div class="flex items-center gap-2.5">
+                                <span class="relative flex h-3 w-3">
+                                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-mkred-400 opacity-75"></span>
+                                    <span class="relative inline-flex rounded-full h-3 w-3 bg-mkred-500"></span>
+                                </span>
+                                <h2 class="font-bold text-white text-base sm:text-lg">Live Courier Telemetry</h2>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button onclick="toggleSimulation()" id="sim-toggle-btn" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-mkred-600/15 text-mkred-400 border border-mkred-500/30 hover:bg-mkred-600/25 transition flex items-center gap-1.5">
+                                    <i data-lucide="pause" class="w-3.5 h-3.5"></i>
+                                    <span id="sim-toggle-text">Live Moving</span>
+                                </button>
+                                <button onclick="recenterMap()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-zinc-800 text-zinc-200 hover:bg-zinc-700 border border-zinc-700 transition flex items-center gap-1">
+                                    <i data-lucide="crosshair" class="w-3.5 h-3.5"></i> Center
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Leaflet Map Container -->
+                        <div class="relative w-full h-[340px] sm:h-[400px] rounded-xl overflow-hidden border border-zinc-800 bg-black">
+                            <div id="live-map" class="w-full h-full"></div>
+                            
+                            <!-- Floating Telemetry HUD Overlay -->
+                            <div class="absolute bottom-3 left-3 right-3 z-20 bg-black/90 backdrop-blur-md text-white p-3.5 rounded-xl border border-zinc-700/90 shadow-2xl flex flex-wrap items-center justify-between gap-3">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-full overflow-hidden border border-zinc-500 bg-black flex items-center justify-center shrink-0">
+                                        <img src="1000047701.jpg" alt="MK" class="w-full h-full object-cover scale-110" onerror="this.style.display='none';">
+                                    </div>
+                                    <div>
+                                        <div class="text-[11px] uppercase tracking-wider text-zinc-400 font-semibold">Current GPS Coordinates</div>
+                                        <div id="hud-coords" class="font-mono text-xs sm:text-sm font-bold text-zinc-200">-20.1609, 57.5012</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-4">
+                                    <div>
+                                        <div class="text-[11px] uppercase tracking-wider text-zinc-400 font-semibold">Speed</div>
+                                        <div id="hud-speed" class="font-mono text-sm font-bold text-white">54 km/h</div>
+                                    </div>
+                                    <div class="h-8 w-px bg-zinc-800"></div>
+                                    <div>
+                                        <div class="text-[11px] uppercase tracking-wider text-zinc-400 font-semibold">Est. Arrival</div>
+                                        <div id="hud-eta" class="font-mono text-sm font-bold text-mkred-400">14 mins</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Delivery Status Timeline Card -->
+                    <div class="bg-obsidian-900 rounded-2xl p-5 sm:p-6 shadow-xl border border-zinc-800">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-bold text-white text-base sm:text-lg">Shipment Progress Timeline</h3>
+                            <span id="detail-status-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">Out for Delivery</span>
+                        </div>
+                        <div id="timeline-container" class="space-y-4"></div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Customer Card, Android Auto Link, WhatsApp & TikTok -->
+                <div class="lg:col-span-5 space-y-6">
+                    <div class="bg-obsidian-900 rounded-2xl p-5 sm:p-6 shadow-xl border border-zinc-800 space-y-5">
+                        <div class="flex items-start justify-between border-b border-zinc-800 pb-4">
+                            <div>
+                                <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wider">Tracking Number</span>
+                                <h2 id="detail-id" class="font-mono text-xl sm:text-2xl font-extrabold text-white mt-0.5">MK-2026-8841</h2>
+                                <p id="detail-desc" class="text-xs text-zinc-400 mt-1">Electronics Box • Priority Express (2.4 kg)</p>
+                            </div>
+                            <button onclick="copyTrackingNumber()" class="p-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 transition" title="Copy Tracking ID">
+                                <i data-lucide="copy" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+
+                        <!-- Customer Information Box -->
+                        <div class="bg-black rounded-xl p-4 border border-zinc-800 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold uppercase tracking-wider text-zinc-500">Recipient & Sending Partner</span>
+                                <span id="detail-priority" class="text-[11px] font-bold px-2 py-0.5 rounded bg-mkred-600 text-white">EXPRESS</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-full bg-zinc-800 border border-zinc-700 text-white font-bold flex items-center justify-center text-sm" id="detail-avatar">AR</div>
+                                    <div>
+                                        <div id="detail-customer-name" class="font-bold text-white text-base">Aarav Ramgoolam</div>
+                                        <div id="detail-customer-phone" class="font-mono text-xs text-zinc-400">+230 5789 4412</div>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-[10px] uppercase tracking-wider text-zinc-500">Partner / Fee</div>
+                                    <button onclick="openPartnerFromParcel()" id="detail-partner-link" class="text-xs font-bold text-mkred-400 hover:underline">MK Creation</button>
+                                    <div id="detail-fee-badge" class="font-mono text-xs font-bold text-emerald-400">Rs 250 • Paid</div>
+                                </div>
+                            </div>
+                            <div class="pt-2 border-t border-zinc-800/80 space-y-2 text-xs">
+                                <div class="flex items-start gap-2">
+                                    <i data-lucide="circle-dot" class="w-4 h-4 text-zinc-500 shrink-0 mt-0.5"></i>
+                                    <div>
+                                        <span class="text-zinc-500 font-medium">Pickup:</span>
+                                        <span id="detail-pickup" class="text-zinc-300 font-semibold">Caudan Waterfront Hub, Port Louis</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-2">
+                                    <i data-lucide="map-pin" class="w-4 h-4 text-mkred-500 shrink-0 mt-0.5"></i>
+                                    <div>
+                                        <span class="text-zinc-500 font-medium">Drop-off:</span>
+                                        <span id="detail-dropoff" class="text-white font-bold">Royal Road, Grand Baie (Near La Croisette)</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 1. ANDROID AUTO LINK CARD -->
+                        <div class="bg-gradient-to-br from-zinc-900 to-black text-white rounded-2xl p-4 sm:p-5 border border-zinc-700/80 shadow-lg space-y-3">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="p-2 rounded-xl bg-sky-500/15 text-sky-400 border border-sky-500/30">
+                                        <i data-lucide="car" class="w-5 h-5"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-bold text-sm sm:text-base">Android Auto Navigation Link</h3>
+                                        <p class="text-[11px] text-zinc-400">Send drop-off pin directly to vehicle head unit</p>
+                                    </div>
+                                </div>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">GPS SYNC</span>
+                            </div>
+
+                            <div class="bg-black rounded-xl p-2.5 border border-zinc-800 flex items-center justify-between gap-2">
+                                <code id="android-auto-url-preview" class="text-[11px] text-sky-400 font-mono truncate">https://www.google.com/maps/dir/?api=1&destination=-20.0131,57.5804</code>
+                                <button onclick="copyAndroidAutoLink()" class="shrink-0 text-xs bg-zinc-800 hover:bg-zinc-700 text-white px-2.5 py-1.5 rounded-lg font-semibold transition flex items-center gap-1">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy
+                                </button>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                                <button onclick="launchAndroidAuto()" class="w-full bg-sky-500 hover:bg-sky-400 text-black font-extrabold py-3 px-4 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-2 shadow-lg">
+                                    <i data-lucide="navigation" class="w-4 h-4"></i>
+                                    Open in Android Auto
+                                </button>
+                                <button onclick="launchGeoIntent()" class="w-full bg-zinc-800 hover:bg-zinc-700 text-white font-semibold py-3 px-4 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-2 border border-zinc-700">
+                                    <i data-lucide="smartphone" class="w-4 h-4 text-emerald-400"></i>
+                                    Trigger geo: Intent
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 2. CONNECT TO WHATSAPP -->
+                        <div class="space-y-2.5">
+                            <div class="text-xs font-bold uppercase tracking-wider text-zinc-500">Instant Customer WhatsApp Connect</div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <button onclick="sendWhatsAppLiveStatus()" class="w-full bg-[#25D366] hover:bg-[#20bd5a] text-black font-extrabold py-3 px-4 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-2 shadow-sm">
+                                    <i data-lucide="send" class="w-4 h-4"></i>
+                                    Send Live Status
+                                </button>
+                                <button onclick="chatCustomerWhatsApp()" class="w-full bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 font-bold py-3 px-4 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-2">
+                                    <i data-lucide="message-circle" class="w-4 h-4 text-[#25D366]"></i>
+                                    Chat Customer
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Driver Info -->
+                        <div class="pt-3 border-t border-zinc-800 flex items-center justify-between text-xs">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-lg bg-zinc-800 border border-zinc-700 flex items-center justify-center text-zinc-300 font-bold">
+                                    <i data-lucide="id-card" class="w-4 h-4"></i>
+                                </div>
+                                <div>
+                                    <div class="text-zinc-500">Assigned Courier</div>
+                                    <div id="detail-driver" class="font-bold text-zinc-200">Kevish Jugnauth • Van 4092 NV 24</div>
+                                </div>
+                            </div>
+                            <button onclick="advanceParcelStatus()" class="text-xs font-bold text-mkred-400 hover:text-mkred-300 bg-mkred-600/15 px-3 py-1.5 rounded-lg border border-mkred-500/30 transition">
+                                Next Stage →
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 3. TIKTOK PROMO -->
+                    <div class="bg-obsidian-900 text-white rounded-2xl p-5 border border-zinc-800 shadow-xl relative overflow-hidden">
+                        <div class="flex items-center justify-between gap-4 relative z-10">
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-12 h-12 rounded-full overflow-hidden border border-zinc-500 bg-black shrink-0">
+                                    <img src="1000047701.jpg" alt="MK Delivery" class="w-full h-full object-cover scale-110" onerror="this.style.display='none';">
+                                </div>
+                                <div class="space-y-1">
+                                    <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#FE2C55]/20 border border-[#FE2C55]/40 text-[#FF5C7C] text-[10px] font-bold">
+                                        <svg class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
+                                        OFFICIAL TIKTOK
+                                    </div>
+                                    <h3 class="font-extrabold text-sm sm:text-base">Watch MK Delivery in Action!</h3>
+                                    <p class="text-xs text-zinc-400">Same-day island drops & promo codes on <span class="text-white font-semibold">@mkdelivery</span>.</p>
+                                </div>
+                            </div>
+                            <a href="https://www.tiktok.com/@mkdelivery" target="_blank" rel="noopener noreferrer" class="shrink-0 bg-gradient-to-r from-[#25F4EE] via-white to-[#FE2C55] p-[2px] rounded-xl hover:scale-105 transition">
+                                <div class="bg-black hover:bg-zinc-900 px-3.5 py-2.5 rounded-[10px] font-bold text-xs text-white flex items-center gap-1.5">
+                                    <span>Open TikTok</span>
+                                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 2: PARTNER PROFILES & PAYMENT LEDGER                  -->
+        <!-- ========================================================= -->
+        <section id="tab-partners" class="hidden space-y-6">
+            <div class="bg-obsidian-900 rounded-2xl p-5 sm:p-6 shadow-xl border border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-xl sm:text-2xl font-extrabold text-white">Merchant & Partner Profiles</h1>
+                        <span id="partners-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-mkred-600/20 text-mkred-400 border border-mkred-500/30">3 Partners</span>
+                    </div>
+                    <p class="text-sm text-zinc-400 mt-0.5">Select a partner to inspect every parcel sent, delivery statuses, and cumulative payment totals in Mauritian Rupees (Rs).</p>
+                </div>
+                <button onclick="toggleNewPartnerForm()" class="bg-mkred-600 hover:bg-mkred-500 text-white font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-2 shadow-lg shadow-mkred-600/20 shrink-0">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                    Add New Partner
+                </button>
+            </div>
+
+            <!-- Add Partner Form Panel -->
+            <div id="new-partner-panel" class="hidden bg-obsidian-900 rounded-2xl p-5 sm:p-6 shadow-xl border border-mkred-500/40">
+                <div class="flex items-center justify-between mb-4 pb-3 border-b border-zinc-800">
+                    <h2 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+                        <i data-lucide="store" class="w-5 h-5 text-mkred-500"></i>
+                        Create New Partner Profile
+                    </h2>
+                    <button onclick="toggleNewPartnerForm()" class="text-zinc-400 hover:text-white p-1">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+                <form onsubmit="createNewPartner(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+                    <div>
+                        <label class="block text-xs font-bold text-zinc-300 mb-1">Partner / Business Name *</label>
+                        <input type="text" id="partner-name-input" required placeholder="e.g. Dodo Wear Mauritius" class="w-full px-3.5 py-2.5 bg-black border border-zinc-700 rounded-xl text-sm text-white placeholder-zinc-500 focus:ring-2 focus:ring-mkred-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-zinc-300 mb-1">Contact WhatsApp (+230) *</label>
+                        <input type="tel" id="partner-phone-input" required value="+230 5" placeholder="+230 5700 1122" class="w-full px-3.5 py-2.5 bg-black border border-zinc-700 rounded-xl text-sm font-mono text-white placeholder-zinc-500 focus:ring-2 focus:ring-mkred-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-zinc-300 mb-1">Business Category *</label>
+                        <input type="text" id="partner-category-input" required placeholder="e.g. Fashion & Apparel" class="w-full px-3.5 py-2.5 bg-black border border-zinc-700 rounded-xl text-sm text-white placeholder-zinc-500 focus:ring-2 focus:ring-mkred-500 focus:outline-none">
+                    </div>
+                    <button type="submit" class="w-full bg-mkred-600 hover:bg-mkred-500 text-white font-extrabold py-2.5 px-4 rounded-xl text-sm transition flex items-center justify-center gap-2">
+                        <i data-lucide="check" class="w-4 h-4"></i> Save Partner
+                    </button>
+                </form>
+            </div>
+
+            <!-- Partner Cards Grid -->
+            <div id="partner-cards-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+
+            <!-- Active Partner Ledger Container -->
+            <div id="partner-ledger-container" class="bg-obsidian-900 rounded-2xl p-5 sm:p-6 shadow-xl border border-zinc-800 space-y-6"></div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 3: CUSTOMER DETAILS & BOOKING                         -->
+        <!-- ========================================================= -->
+        <section id="tab-book" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Left: Booking Form -->
+                <div class="lg:col-span-6 bg-obsidian-900 rounded-2xl p-5 sm:p-6 shadow-xl border border-zinc-800">
+                    <div class="flex items-center gap-3 mb-5 pb-4 border-b border-zinc-800">
+                        <div class="p-2.5 rounded-xl bg-mkred-600/20 border border-mkred-500/30 text-mkred-500">
+                            <i data-lucide="package-plus" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-lg sm:text-xl font-extrabold text-white">Book Parcel & Customer Details</h2>
+                            <p class="text-xs text-zinc-400">Creates a live trackable parcel and links it to the Sending Partner's payment total.</p>
+                        </div>
+                    </div>
+
+                    <form onsubmit="createNewBooking(event)" class="space-y-4">
+                        <!-- Sending Partner & Payment Details -->
+                        <div class="bg-black p-4 rounded-xl border border-zinc-800 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <label class="text-xs font-extrabold uppercase tracking-wider text-mkred-400 flex items-center gap-1.5">
+                                    <i data-lucide="briefcase" class="w-3.5 h-3.5"></i> Sending Partner & Fee
+                                </label>
+                                <button type="button" onclick="switchTab('partners'); toggleNewPartnerForm(true);" class="text-[11px] font-bold text-zinc-400 hover:text-white underline">+ New Partner</button>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                                <div class="sm:col-span-6">
+                                    <label class="block text-[11px] font-bold text-zinc-400 mb-1">Partner Account *</label>
+                                    <select id="book-partner" required class="w-full px-3 py-2 bg-obsidian-900 border border-zinc-700 rounded-lg text-xs sm:text-sm font-semibold text-white focus:ring-2 focus:ring-mkred-500 focus:outline-none"></select>
+                                </div>
+                                <div class="sm:col-span-3">
+                                    <label class="block text-[11px] font-bold text-zinc-400 mb-1">Amount (Rs) *</label>
+                                    <input type="number" id="book-amount" required min="0" step="25" value="250" class="w-full px-3 py-2 bg-obsidian-900 border border-zinc-700 rounded-lg text-xs sm:text-sm font-mono font-bold text-white focus:ring-2 focus:ring-mkred-500 focus:outline-none">
+                                </div>
+                                <div class="sm:col-span-3">
+                                    <label class="block text-[11px] font-bold text-zinc-400 mb-1">Payment</label>
+                                    <select id="book-payment-status" class="w-full px-3 py-2 bg-obsidian-900 border border-zinc-700 rounded-lg text-xs sm:text-sm font-bold text-white focus:ring-2 focus:ring-mkred-500 focus:outline-none">
+                                        <option value="Paid">Paid</option>
+                                        <option value="Pending">Pending</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Customer Details -->
+                        <div class="bg-black p-4 rounded-xl border border-zinc-800 space-y-3">
+                            <label class="text-xs font-extrabold uppercase tracking-wider text-zinc-300 flex items-center gap-1.5">
+                                <i data-lucide="user" class="w-3.5 h-3.5 text-mkred-500"></i> Recipient Customer Details
+                            </label>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[11px] font-bold text-zinc-400 mb-1">Customer Full Name *</label>
+                                    <input type="text" id="book-name" required placeholder="e.g. Priya Seetaram" class="w-full px-3 py-2 bg-obsidian-900 border border-zinc-700 rounded-lg text-xs sm:text-sm text-white placeholder-zinc-500 focus:ring-2 focus:ring-mkred-500 focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-zinc-400 mb-1">WhatsApp Phone (+230) *</label>
+                                    <input type="tel" id="book-phone" required value="+230 5" placeholder="+230 5700 1122" class="w-full px-3 py-2 bg-obsidian-900 border border-zinc-700 rounded-lg text-xs sm:text-sm font-mono text-white placeholder-zinc-500 focus:ring-2 focus:ring-mkred-500 focus:outline-none">
+                                </div>
+                            </div>
+                            <div class="pt-1 flex items-center gap-2">
+                                <input type="checkbox" id="book-wa-optin" checked class="w-4 h-4 rounded bg-obsidian-900 border-zinc-700 text-mkred-600 focus:ring-mkred-500">
+                                <label for="book-wa-optin" class="text-xs text-zinc-300">Send automatic tracking & live status via WhatsApp</label>
+                            </div>
+                        </div>
+
+                        <!-- Route & Destination -->
+                        <div class="bg-black p-4 rounded-xl border border-zinc-800 space-y-3">
+                            <label class="text-xs font-extrabold uppercase tracking-wider text-zinc-300 flex items-center gap-1.5">
+                                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-mkred-500"></i> Mauritius Pickup & Drop-off Hubs
+                            </label>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[11px] font-bold text-zinc-400 mb-1">Pickup Hub</label>
+                                    <select id="book-pickup-preset" class="w-full px-3 py-2 bg-obsidian-900 border border-zinc-700 rounded-lg text-xs sm:text-sm text-white focus:ring-2 focus:ring-mkred-500 focus:outline-none">
+                                        <option value="Caudan Waterfront Hub, Port Louis|-20.1609,57.5012">Caudan Waterfront, Port Louis</option>
+                                        <option value="Bagatelle Mall Logistics Point, Moka|-20.2244,57.4969">Bagatelle Mall, Moka</option>
+                                        <option value="Ebene Cybercity Tower 1|-20.2449,57.4917">Ebene Cybercity Tower 1</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-zinc-400 mb-1">Destination Hub / Area</label>
+                                    <select id="book-dropoff-preset" onchange="applyPresetDropoff()" class="w-full px-3 py-2 bg-obsidian-900 border border-zinc-700 rounded-lg text-xs sm:text-sm text-white focus:ring-2 focus:ring-mkred-500 focus:outline-none">
+                                        <option value="Royal Road, Grand Baie (Near La Croisette)|-20.0131,57.5804">Grand Baie (North)</option>
+                                        <option value="Quatre Bornes Central Market|-20.2639,57.4792">Quatre Bornes (Plaines Wilhems)</option>
+                                        <option value="Flic en Flac Coastal Road (Wolmar)|-20.2742,57.3631">Flic en Flac (West)</option>
+                                        <option value="Mahebourg Waterfront, Grand Port|-20.4081,57.7000">Mahébourg (South-East)</option>
+                                        <option value="Curepipe Botanical Gardens Road|-20.3186,57.5261">Curepipe (Central)</option>
+                                        <option value="custom|">Custom Address Input...</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-1">
+                                <div class="sm:col-span-8">
+                                    <label class="block text-[11px] font-bold text-zinc-400 mb-1">Exact Drop-off Address *</label>
+                                    <input type="text" id="book-dropoff-text" required value="Royal Road, Grand Baie (Near La Croisette)" class="w-full px-3 py-2 bg-obsidian-900 border border-zinc-700 rounded-lg text-xs sm:text-sm text-white focus:ring-2 focus:ring-mkred-500 focus:outline-none">
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <label class="block text-[11px] font-bold text-zinc-400 mb-1">Lat</label>
+                                    <input type="text" id="book-lat" value="-20.0131" class="w-full px-3 py-2 bg-obsidian-900 border border-zinc-700 rounded-lg text-xs font-mono text-zinc-300">
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <label class="block text-[11px] font-bold text-zinc-400 mb-1">Lng</label>
+                                    <input type="text" id="book-lng" value="57.5804" class="w-full px-3 py-2 bg-obsidian-900 border border-zinc-700 rounded-lg text-xs font-mono text-zinc-300">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-zinc-300 mb-1">Parcel Description *</label>
+                                <input type="text" id="book-desc" required placeholder="e.g. Fashion Parcel • 1.2 kg" class="w-full px-3.5 py-2.5 bg-black border border-zinc-700 rounded-xl text-sm text-white placeholder-zinc-500 focus:ring-2 focus:ring-mkred-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-zinc-300 mb-1">Delivery Priority</label>
+                                <select id="book-priority" class="w-full px-3.5 py-2.5 bg-black border border-zinc-700 rounded-xl text-sm font-semibold text-white focus:ring-2 focus:ring-mkred-500 focus:outline-none">
+                                    <option value="EXPRESS">Same-Day Express</option>
+                                    <option value="STANDARD">Standard Next-Day</option>
+                                    <option value="FRAGILE VIP">Fragile VIP Care</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full bg-mkred-600 hover:bg-mkred-500 text-white font-extrabold py-3.5 px-6 rounded-xl text-sm shadow-lg shadow-mkred-600/20 transition flex items-center justify-center gap-2">
+                            <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                            Generate Tracking ID & Dispatch Parcel
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Right: Saved Customer Directory -->
+                <div class="lg:col-span-6 space-y-4">
+                    <div class="bg-obsidian-900 rounded-2xl p-5 sm:p-6 shadow-xl border border-zinc-800">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-zinc-800">
+                            <div>
+                                <h2 class="text-lg font-extrabold text-white">Saved Customer Directory</h2>
+                                <p class="text-xs text-zinc-400">Tap any customer to track parcel, launch Android Auto, or message via WhatsApp.</p>
+                            </div>
+                            <span id="customer-count-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-mkred-600 text-white">3 Customers</span>
+                        </div>
+
+                        <div id="customer-directory-list" class="space-y-3 max-h-[600px] overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 4: ANDROID AUTO COCKPIT MODE                          -->
+        <!-- ========================================================= -->
+        <section id="tab-driver" class="hidden space-y-6">
+            <div class="bg-obsidian-900 text-white rounded-3xl p-5 sm:p-8 border border-zinc-800 shadow-2xl">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-zinc-800">
+                    <div class="flex items-center gap-4">
+                        <div class="w-14 h-14 rounded-full overflow-hidden border-2 border-zinc-400 bg-black flex items-center justify-center shrink-0 shadow-lg">
+                            <img src="1000047701.jpg" alt="MK Delivery" class="w-full h-full object-cover scale-110" onerror="this.style.display='none';">
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h2 class="text-xl sm:text-2xl font-extrabold">Android Auto Head-Unit Bridge</h2>
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">CONNECTED</span>
+                            </div>
+                            <p class="text-xs sm:text-sm text-zinc-400 mt-0.5">Large-button driver interface optimized for dashboard displays & Google Maps turn-by-turn handoff.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 bg-black px-4 py-2.5 rounded-2xl border border-zinc-800">
+                        <i data-lucide="satellite" class="w-4 h-4 text-mkred-500"></i>
+                        <span class="text-xs font-mono text-zinc-300">GPS Lock: Mauritius WGS84</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6">
+                    <div class="lg:col-span-7 bg-black rounded-2xl p-6 border border-zinc-800 flex flex-col justify-between space-y-6">
+                        <div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold uppercase tracking-wider text-sky-400">Next Drop-off Stop</span>
+                                <span id="aa-parcel-id" class="font-mono text-sm font-bold bg-zinc-900 border border-zinc-700 px-3 py-1 rounded-lg text-mkred-400">MK-2026-8841</span>
+                            </div>
+                            <h3 id="aa-destination-title" class="text-2xl sm:text-3xl font-extrabold mt-3 text-white leading-tight">Royal Road, Grand Baie (Near La Croisette)</h3>
+                            <p id="aa-customer-info" class="text-sm sm:text-base text-zinc-300 mt-2">Recipient: <strong class="text-white">Aarav Ramgoolam</strong> • <span class="font-mono text-emerald-400">+230 5789 4412</span></p>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-obsidian-900 p-4 rounded-2xl border border-zinc-800">
+                            <div>
+                                <div class="text-[11px] text-zinc-400 uppercase font-semibold">Target Lat</div>
+                                <div id="aa-lat" class="font-mono text-base font-bold text-sky-400">-20.0131</div>
+                            </div>
+                            <div>
+                                <div class="text-[11px] text-zinc-400 uppercase font-semibold">Target Lng</div>
+                                <div id="aa-lng" class="font-mono text-base font-bold text-sky-400">57.5804</div>
+                            </div>
+                            <div class="col-span-2 sm:col-span-1">
+                                <div class="text-[11px] text-zinc-400 uppercase font-semibold">Est. Drive</div>
+                                <div id="aa-eta" class="font-mono text-base font-bold text-mkred-400">14 mins</div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <button onclick="launchAndroidAuto()" class="bg-sky-500 hover:bg-sky-400 text-black font-extrabold py-5 px-6 rounded-2xl text-base sm:text-lg transition flex items-center justify-center gap-3 shadow-lg">
+                                <i data-lucide="navigation" class="w-6 h-6"></i>
+                                Start Android Auto
+                            </button>
+                            <button onclick="sendWhatsAppLiveStatus()" class="bg-[#25D366] hover:bg-[#20bd5a] text-black font-extrabold py-5 px-6 rounded-2xl text-base sm:text-lg transition flex items-center justify-center gap-3 shadow-lg">
+                                <i data-lucide="message-circle" class="w-6 h-6"></i>
+                                WhatsApp "On My Way"
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-5 space-y-4">
+                        <div class="bg-black rounded-2xl p-5 border border-zinc-800 space-y-3">
+                            <h4 class="font-bold text-base text-white flex items-center gap-2">
+                                <i data-lucide="info" class="w-4 h-4 text-sky-400"></i>
+                                How Android Auto Linking Works
+                            </h4>
+                            <ol class="text-xs sm:text-sm text-zinc-300 space-y-2.5 list-decimal list-inside">
+                                <li>Connect your Android phone to your vehicle via USB or Wireless Android Auto.</li>
+                                <li>Tap <strong class="text-sky-400">Start Android Auto</strong> to invoke Google Maps Navigation API with exact drop-off coordinates.</li>
+                                <li>Turn-by-turn directions automatically project onto your car's infotainment screen.</li>
+                            </ol>
+                            <div class="pt-2">
+                                <label class="text-[11px] uppercase tracking-wider text-zinc-500 font-bold">Generated Deep-Link URI</label>
+                                <div class="mt-1 flex items-center gap-2 bg-obsidian-900 p-2.5 rounded-xl border border-zinc-800">
+                                    <input id="aa-deeplink-input" readonly class="bg-transparent text-xs font-mono text-sky-400 w-full focus:outline-none" value="https://www.google.com/maps/dir/?api=1&destination=-20.0131,57.5804&travelmode=driving">
+                                    <button onclick="copyAndroidAutoLink()" class="px-3 py-1.5 bg-zinc-800 hover:bg-zinc-700 rounded-lg text-xs font-bold">Copy</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-black rounded-2xl p-5 border border-zinc-800">
+                            <h4 class="font-bold text-sm text-zinc-400 uppercase tracking-wider mb-3">Select Route Stop</h4>
+                            <div id="driver-stop-list" class="space-y-2"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 5: WHATSAPP & TIKTOK SOCIAL HUB                       -->
+        <!-- ========================================================= -->
+        <section id="tab-social" class="hidden space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- WhatsApp Hub -->
+                <div class="bg-obsidian-900 rounded-2xl p-6 shadow-xl border border-zinc-800 flex flex-col justify-between space-y-6">
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-2xl bg-[#25D366]/15 border border-[#25D366]/30 text-[#25D366] flex items-center justify-center">
+                                <i data-lucide="message-circle" class="w-7 h-7"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-xl font-extrabold text-white">MK Delivery WhatsApp Desk</h2>
+                                <p class="text-xs text-zinc-400">Direct dispatch line & automated parcel tracking updates</p>
+                            </div>
+                        </div>
+
+                        <p class="text-sm text-zinc-300 leading-relaxed">
+                            Stay connected with MK Delivery dispatchers in Port Louis. Book a rider via chat, share your live drop-off pin, or send tracking links directly to your customers.
+                        </p>
+
+                        <div class="bg-black p-4 rounded-xl border border-zinc-800 space-y-3">
+                            <label class="block text-xs font-bold text-zinc-300">Quick WhatsApp Message Builder</label>
+                            <textarea id="wa-custom-msg" rows="3" class="w-full p-3 bg-obsidian-900 border border-zinc-700 rounded-xl text-xs sm:text-sm text-white focus:ring-2 focus:ring-[#25D366] focus:outline-none">Hello MK Delivery! I would like to schedule a parcel pickup in Mauritius. Please share available rider slots.</textarea>
+                            <div class="flex items-center justify-between text-xs text-zinc-400">
+                                <span>Official Dispatch Line: <strong class="font-mono text-white">+230 5250 8800</strong></span>
+                                <span class="text-[#25D366] font-semibold">● Online Now</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="sendCustomSupportWhatsApp()" class="w-full bg-[#25D366] hover:bg-[#20bd5a] text-black font-extrabold py-3.5 px-5 rounded-xl text-sm transition flex items-center justify-center gap-2 shadow-lg">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                        Open Chat in WhatsApp
+                    </button>
+                </div>
+
+                <!-- TikTok Hub -->
+                <div class="bg-obsidian-900 text-white rounded-2xl p-6 shadow-xl border border-zinc-800 flex flex-col justify-between space-y-6">
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-14 h-14 rounded-full overflow-hidden border-2 border-zinc-400 bg-black shrink-0">
+                                    <img src="1000047701.jpg" alt="MK Delivery" class="w-full h-full object-cover scale-110" onerror="this.style.display='none';">
+                                </div>
+                                <div>
+                                    <h2 class="text-xl font-extrabold">MK Delivery on TikTok</h2>
+                                    <p class="text-xs text-zinc-400 font-mono">@mkdelivery • Mauritius Express</p>
+                                </div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#FE2C55] text-white">Trending</span>
+                        </div>
+
+                        <p class="text-sm text-zinc-300 leading-relaxed">
+                            Follow our daily island-wide delivery routes from Port Louis to Grand Baie, Curepipe, and Flic en Flac! Catch flash delivery discounts and behind-the-scenes clips.
+                        </p>
+
+                        <div class="grid grid-cols-3 gap-2.5 pt-1">
+                            <a href="https://www.tiktok.com/@mkdelivery" target="_blank" rel="noopener noreferrer" class="group bg-black hover:bg-zinc-900 border border-zinc-800 rounded-xl p-3 transition">
+                                <div class="text-[#25F4EE] text-xs font-bold mb-1">▶ 14.2K</div>
+                                <div class="text-xs font-semibold text-white group-hover:text-[#25F4EE] transition">Port Louis → Grand Baie in 28m</div>
+                            </a>
+                            <a href="https://www.tiktok.com/@mkdelivery" target="_blank" rel="noopener noreferrer" class="group bg-black hover:bg-zinc-900 border border-zinc-800 rounded-xl p-3 transition">
+                                <div class="text-[#FE2C55] text-xs font-bold mb-1">▶ 9.8K</div>
+                                <div class="text-xs font-semibold text-white group-hover:text-[#FE2C55] transition">Android Auto Driver Setup</div>
+                            </a>
+                            <a href="https://www.tiktok.com/@mkdelivery" target="_blank" rel="noopener noreferrer" class="group bg-black hover:bg-zinc-900 border border-zinc-800 rounded-xl p-3 transition">
+                                <div class="text-mkred-400 text-xs font-bold mb-1">▶ 21.5K</div>
+                                <div class="text-xs font-semibold text-white group-hover:text-mkred-400 transition">Promo: MK2026 Free Drop</div>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <a href="https://www.tiktok.com/@mkdelivery" target="_blank" rel="noopener noreferrer" class="w-full bg-[#FE2C55] hover:bg-[#e02449] text-white font-extrabold py-3.5 px-5 rounded-xl text-sm transition flex items-center justify-center gap-2 shadow-md">
+                            <span>Visit @mkdelivery TikTok</span>
+                            <i data-lucide="external-link" class="w-4 h-4"></i>
+                        </a>
+                        <button onclick="copyTikTokLink()" class="w-full bg-black hover:bg-zinc-900 text-white font-bold py-3.5 px-5 rounded-xl text-sm border border-zinc-700 transition flex items-center justify-center gap-2">
+                            <i data-lucide="share-2" class="w-4 h-4 text-[#25F4EE]"></i>
+                            Copy TikTok Link
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Floating WhatsApp Support Button -->
+    <button onclick="openSupportWhatsApp()" aria-label="Chat with MK Delivery on WhatsApp" class="fixed bottom-5 right-5 z-40 bg-[#25D366] hover:bg-[#20bd5a] text-black p-4 rounded-full shadow-2xl border-2 border-black flex items-center gap-2 font-extrabold text-sm transition-transform hover:scale-105">
+        <i data-lucide="message-circle" class="w-6 h-6"></i>
+        <span class="hidden sm:inline pr-1">WhatsApp MK</span>
+    </button>
+
+    <!-- Footer -->
+    <footer class="bg-black border-t border-zinc-800 mt-12 py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-400">
+            <div class="flex items-center gap-3">
+                <img src="1000047701.jpg" alt="MK Delivery" class="w-8 h-8 rounded-full border border-zinc-600 object-cover" onerror="this.style.display='none';">
+                <div>
+                    <span class="font-extrabold text-white italic">MK DELIVERY</span>
+                    <span>• Port Louis, Mauritius • Island-Wide Express Logistics</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-4">
+                <a href="https://www.tiktok.com/@mkdelivery" target="_blank" rel="noopener noreferrer" class="font-semibold text-zinc-300 hover:text-[#FE2C55] flex items-center gap-1 transition">
+                    TikTok (@mkdelivery)
+                </a>
+                <span>•</span>
+                <button onclick="openSupportWhatsApp()" class="font-semibold text-zinc-300 hover:text-[#25D366] transition">
+                    WhatsApp Support (+230 5250 8800)
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Application JavaScript -->
+    <script>
+        const MK_DISPATCH_PHONE = "23052508800";
+        const MK_TIKTOK_URL = "https://www.tiktok.com/@mkdelivery";
+
+        let partners = [
+            { id: "PRT-01", name: "MK Creation", phone: "+230 5741 2290", category: "Custom Gifts & Electronics", joinedDate: "Jan 2026" },
+            { id: "PRT-02", name: "Kreol Craft Studio", phone: "+230 5819 6634", category: "Boutique Fashion & Art", joinedDate: "Feb 2026" },
+            { id: "PRT-03", name: "Island Tropics Corporate", phone: "+230 5490 1185", category: "Legal & Commercial Docs", joinedDate: "Mar 2026" }
+        ];
+
+        let activePartnerId = partners[0].id;
+
+        let shipments = [
+            {
+                id: "MK-2026-8841",
+                partnerId: "PRT-01",
+                dateSent: "2026-12-04",
+                amountRs: 250,
+                paymentStatus: "Paid",
+                customerName: "Aarav Ramgoolam",
+                phone: "+230 5789 4412",
+                waOptIn: true,
+                pickup: "Caudan Waterfront Hub, Port Louis",
+                pickupCoords: [-20.1609, 57.5012],
+                dropoff: "Royal Road, Grand Baie (Near La Croisette)",
+                dropoffCoords: [-20.0131, 57.5804],
+                description: "Electronics Box • Priority Express (2.4 kg)",
+                priority: "EXPRESS",
+                statusIndex: 3,
+                driver: "Kevish Jugnauth • Van 4092 NV 24",
+                etaMinutes: 14,
+                speedKmh: 56,
+                progress: 0.68,
+                timestamps: [
+                    "09:15 AM - Order Confirmed at Port Louis Hub",
+                    "10:05 AM - Parcel Scanned & Picked Up",
+                    "10:42 AM - In Transit via M2 Motorway North",
+                    "11:18 AM - Out for Delivery near Grand Baie",
+                    "Pending Drop-off Signature"
+                ]
+            },
+            {
+                id: "MK-2026-8790",
+                partnerId: "PRT-01",
+                dateSent: "2026-12-02",
+                amountRs: 300,
+                paymentStatus: "Paid",
+                customerName: "Nadia Soobramanien",
+                phone: "+230 5711 8820",
+                waOptIn: true,
+                pickup: "Caudan Waterfront Hub, Port Louis",
+                pickupCoords: [-20.1609, 57.5012],
+                dropoff: "Mahebourg Waterfront, Grand Port",
+                dropoffCoords: [-20.4081, 57.7000],
+                description: "Smartwatch & Accessories Pack (0.8 kg)",
+                priority: "EXPRESS",
+                statusIndex: 4,
+                driver: "Kevish Jugnauth • Van 4092 NV 24",
+                etaMinutes: 0,
+                speedKmh: 0,
+                progress: 1.0,
+                timestamps: [
+                    "08:30 AM - Order Confirmed",
+                    "09:10 AM - Picked Up at Hub",
+                    "10:15 AM - In Transit Southbound",
+                    "10:55 AM - Out for Delivery",
+                    "11:10 AM - Delivered to Nadia Soobramanien"
+                ]
+            },
+            {
+                id: "MK-2026-8914",
+                partnerId: "PRT-01",
+                dateSent: "2026-12-04",
+                amountRs: 200,
+                paymentStatus: "Pending",
+                customerName: "Dylan Chummun",
+                phone: "+230 5833 1904",
+                waOptIn: true,
+                pickup: "Caudan Waterfront Hub, Port Louis",
+                pickupCoords: [-20.1609, 57.5012],
+                dropoff: "Victoria Avenue, Quatre Bornes",
+                dropoffCoords: [-20.2639, 57.4792],
+                description: "Custom Engraved Gift Set (1.5 kg)",
+                priority: "STANDARD",
+                statusIndex: 2,
+                driver: "Ashwin Ramkissoon • Van 7721 NV 25",
+                etaMinutes: 19,
+                speedKmh: 45,
+                progress: 0.45,
+                timestamps: [
+                    "10:15 AM - Order Confirmed",
+                    "10:40 AM - Picked Up",
+                    "11:05 AM - In Transit via M1",
+                    "Estimated 11:40 AM",
+                    "Pending Delivery"
+                ]
+            },
+            {
+                id: "MK-2026-9012",
+                partnerId: "PRT-02",
+                dateSent: "2026-12-04",
+                amountRs: 350,
+                paymentStatus: "Pending",
+                customerName: "Camille Desvaux",
+                phone: "+230 5912 3308",
+                waOptIn: true,
+                pickup: "Bagatelle Mall Logistics Point, Moka",
+                pickupCoords: [-20.2244, 57.4969],
+                dropoff: "Coastal Road, Flic en Flac (Wolmar)",
+                dropoffCoords: [-20.2742, 57.3631],
+                description: "Boutique Apparel & Gift • Same-Day (1.1 kg)",
+                priority: "FRAGILE VIP",
+                statusIndex: 2,
+                driver: "Ridwaan Peerally • Bike 8812 JL 23",
+                etaMinutes: 24,
+                speedKmh: 48,
+                progress: 0.42,
+                timestamps: [
+                    "10:00 AM - Order Placed Online",
+                    "10:35 AM - Picked Up at Bagatelle Hub",
+                    "11:05 AM - In Transit via Bambous Highway",
+                    "Estimated 11:45 AM",
+                    "Pending Delivery"
+                ]
+            },
+            {
+                id: "MK-2026-9105",
+                partnerId: "PRT-03",
+                dateSent: "2026-12-04",
+                amountRs: 175,
+                paymentStatus: "Paid",
+                customerName: "Jean-Luc Koenig",
+                phone: "+230 5422 9011",
+                waOptIn: true,
+                pickup: "Ebene Cybercity Tower 1",
+                pickupCoords: [-20.2449, 57.4917],
+                dropoff: "Botanical Gardens Street, Curepipe",
+                dropoffCoords: [-20.3186, 57.5261],
+                description: "Legal Documents Envelope • Express (0.5 kg)",
+                priority: "EXPRESS",
+                statusIndex: 3,
+                driver: "Steeve Wong • Van 1120 AG 25",
+                etaMinutes: 9,
+                speedKmh: 44,
+                progress: 0.78,
+                timestamps: [
+                    "10:30 AM - Dispatched from Ebene",
+                    "10:45 AM - Courier Picked Up",
+                    "11:02 AM - Passing Phoenix Roundabout",
+                    "11:20 AM - Approaching Curepipe Center",
+                    "Pending Recipient Verification"
+                ]
+            }
+        ];
+
+        const STATUS_STEPS = ["Order Placed", "Picked Up", "In Transit", "Out for Delivery", "Delivered"];
+
+        let activeParcelId = shipments[0].id;
+        let map = null;
+        let pickupMarker = null;
+        let dropoffMarker = null;
+        let vehicleMarker = null;
+        let routeLine = null;
+        let isSimulating = true;
+        let simInterval = null;
+
+        window.onload = function () {
+            lucide.createIcons();
+            initMap();
+            renderAll();
+            startLiveTelemetrySimulation();
+        };
+
+        function initMap() {
+            const current = getActiveParcel();
+            map = L.map('live-map', {
+                zoomControl: true,
+                attributionControl: false
+            }).setView(current.pickupCoords, 11);
+
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+                maxZoom: 19
+            }).addTo(map);
+
+            updateMapForParcel(current, true);
+        }
+
+        function getActiveParcel() {
+            return shipments.find(s => s.id === activeParcelId) || shipments[0];
+        }
+
+        function interpolateCoords(start, end, t) {
+            const lat = start[0] + (end[0] - start[0]) * t;
+            const lng = start[1] + (end[1] - start[1]) * t;
+            return [lat, lng];
+        }
+
+        function updateMapForParcel(parcel, fitBounds = false) {
+            if (!map) return;
+            const currentPos = interpolateCoords(parcel.pickupCoords, parcel.dropoffCoords, parcel.progress);
+
+            if (pickupMarker) map.removeLayer(pickupMarker);
+            if (dropoffMarker) map.removeLayer(dropoffMarker);
+            if (vehicleMarker) map.removeLayer(vehicleMarker);
+            if (routeLine) map.removeLayer(routeLine);
+
+            const pickupIcon = L.divIcon({
+                className: 'custom-div-icon',
+                html: `<div class="w-6 h-6 rounded-full bg-zinc-900 border-2 border-zinc-300 shadow-md flex items-center justify-center text-white text-[10px] font-bold">P</div>`,
+                iconSize: [24, 24],
+                iconAnchor: [12, 12]
+            });
+
+            const dropoffIcon = L.divIcon({
+                className: 'custom-div-icon',
+                html: `<div class="w-7 h-7 rounded-full bg-mkred-600 border-2 border-white shadow-lg flex items-center justify-center text-white text-xs font-extrabold">D</div>`,
+                iconSize: [28, 28],
+                iconAnchor: [14, 14]
+            });
+
+            const vehicleIcon = L.divIcon({
+                className: 'custom-div-icon',
+                html: `<div class="vehicle-pulse w-11 h-11 rounded-full bg-black border-2 border-zinc-300 shadow-2xl overflow-hidden flex items-center justify-center"><img src="1000047701.jpg" class="w-full h-full object-cover scale-110" onerror="this.outerHTML='<span class=\\'text-mkred-500 font-extrabold text-xs\\'>MK</span>'"/></div>`,
+                iconSize: [44, 44],
+                iconAnchor: [22, 22]
+            });
+
+            pickupMarker = L.marker(parcel.pickupCoords, { icon: pickupIcon }).addTo(map).bindPopup(`<strong>Pickup Hub:</strong><br>${parcel.pickup}`);
+            dropoffMarker = L.marker(parcel.dropoffCoords, { icon: dropoffIcon }).addTo(map).bindPopup(`<strong>Drop-off Destination:</strong><br>${parcel.dropoff}<br><em>${parcel.customerName}</em>`);
+            vehicleMarker = L.marker(currentPos, { icon: vehicleIcon }).addTo(map).bindPopup(`<strong>MK Courier Live:</strong><br>${parcel.driver}`);
+
+            routeLine = L.polyline([parcel.pickupCoords, currentPos, parcel.dropoffCoords], {
+                color: '#EF4444',
+                weight: 4,
+                opacity: 0.85,
+                dashArray: '8, 8'
+            }).addTo(map);
+
+            if (fitBounds) {
+                const bounds = L.latLngBounds([parcel.pickupCoords, parcel.dropoffCoords]);
+                map.fitBounds(bounds, { padding: [50, 50] });
+            }
+
+            document.getElementById('hud-coords').textContent = `${currentPos[0].toFixed(4)}, ${currentPos[1].toFixed(4)}`;
+            document.getElementById('hud-speed').textContent = parcel.statusIndex === 4 ? '0 km/h' : `${parcel.speedKmh} km/h`;
+            document.getElementById('hud-eta').textContent = parcel.statusIndex === 4 ? 'Arrived' : `${parcel.etaMinutes} mins`;
+        }
+
+        function startLiveTelemetrySimulation() {
+            if (simInterval) clearInterval(simInterval);
+            simInterval = setInterval(() => {
+                if (!isSimulating) return;
+                const parcel = getActiveParcel();
+                if (parcel.statusIndex < 4 && parcel.progress < 0.98) {
+                    parcel.progress = Math.min(0.98, parcel.progress + 0.008);
+                    parcel.etaMinutes = Math.max(1, Math.round((1 - parcel.progress) * 45));
+                    parcel.speedKmh = 42 + Math.floor(Math.random() * 18);
+                    updateMapForParcel(parcel, false);
+                    document.getElementById('aa-eta').textContent = `${parcel.etaMinutes} mins`;
+                }
+            }, 2500);
+        }
+
+        function toggleSimulation() {
+            isSimulating = !isSimulating;
+            document.getElementById('sim-toggle-text').textContent = isSimulating ? 'Live Moving' : 'Paused';
+            showToast(isSimulating ? 'Live GPS telemetry resumed' : 'GPS simulation paused', 'info');
+        }
+
+        function recenterMap() {
+            updateMapForParcel(getActiveParcel(), true);
+        }
+
+        function handleTrackSearch(e) {
+            e.preventDefault();
+            const val = document.getElementById('tracking-input').value.trim().toUpperCase();
+            const found = shipments.find(s => s.id === val);
+            if (found) {
+                selectParcel(found.id);
+                showToast(`Tracking shipment ${found.id}`, 'success');
+            } else {
+                showToast(`Tracking ID "${val}" not found in live database`, 'error');
+            }
+        }
+
+        function selectParcel(id) {
+            activeParcelId = id;
+            const p = getActiveParcel();
+            updateMapForParcel(p, true);
+            renderAll();
+        }
+
+        function selectParcelAndTrack(id) {
+            selectParcel(id);
+            switchTab('track');
+        }
+
+        function renderAll() {
+            renderParcelPills();
+            renderActiveParcelDetails();
+            renderPartnersView();
+            populateBookingPartnerDropdown();
+            renderCustomerDirectory();
+            renderAndroidAutoCockpit();
+            lucide.createIcons();
+        }
+
+        function renderParcelPills() {
+            const container = document.getElementById('active-parcel-pills');
+            container.innerHTML = shipments.map(s => {
+                const isSelected = s.id === activeParcelId;
+                return `
+                    <button onclick="selectParcel('${s.id}')" class="px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition flex items-center gap-1.5 border ${
+                        isSelected
+                            ? 'bg-mkred-600 text-white border-mkred-500 shadow-md shadow-mkred-600/20'
+                            : 'bg-black text-zinc-300 border-zinc-800 hover:border-zinc-600'
+                    }">
+                        <span class="w-2 h-2 rounded-full ${s.statusIndex === 4 ? 'bg-emerald-400' : 'bg-white'}"></span>
+                        ${s.id}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderActiveParcelDetails() {
+            const p = getActiveParcel();
+            const partner = partners.find(pt => pt.id === p.partnerId);
+            document.getElementById('tracking-input').value = p.id;
+            document.getElementById('detail-id').textContent = p.id;
+            document.getElementById('detail-desc').textContent = p.description;
+            document.getElementById('detail-priority').textContent = p.priority;
+            document.getElementById('detail-customer-name').textContent = p.customerName;
+            document.getElementById('detail-customer-phone').textContent = p.phone;
+            document.getElementById('detail-pickup').textContent = p.pickup;
+            document.getElementById('detail-dropoff').textContent = p.dropoff;
+            document.getElementById('detail-driver').textContent = p.driver;
+
+            const partnerLink = document.getElementById('detail-partner-link');
+            if (partnerLink) partnerLink.textContent = partner ? partner.name : 'Direct Merchant';
+
+            const feeBadge = document.getElementById('detail-fee-badge');
+            if (feeBadge) {
+                feeBadge.textContent = `Rs ${p.amountRs.toLocaleString()} • ${p.paymentStatus}`;
+                feeBadge.className = `font-mono text-xs font-bold ${p.paymentStatus === 'Paid' ? 'text-emerald-400' : 'text-amber-400'}`;
+            }
+
+            document.getElementById('detail-avatar').textContent = p.customerName.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
+
+            const badge = document.getElementById('detail-status-badge');
+            badge.textContent = STATUS_STEPS[p.statusIndex];
+            badge.className = p.statusIndex === 4
+                ? "px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+                : "px-3 py-1 rounded-full text-xs font-bold bg-mkred-600/20 text-mkred-300 border border-mkred-500/30";
+
+            document.getElementById('android-auto-url-preview').textContent = buildAndroidAutoUrl(p);
+
+            const timelineEl = document.getElementById('timeline-container');
+            timelineEl.innerHTML = STATUS_STEPS.map((step, idx) => {
+                const isDone = idx <= p.statusIndex;
+                const isCurrent = idx === p.statusIndex;
+                return `
+                    <div class="flex items-start gap-3.5">
+                        <div class="flex flex-col items-center">
+                            <div class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold border-2 ${
+                                isDone ? 'bg-mkred-600 border-mkred-500 text-white' : 'bg-black border-zinc-700 text-zinc-500'
+                            } ${isCurrent ? 'ring-4 ring-mkred-500/25' : ''}">
+                                ${isDone ? '✓' : idx + 1}
+                            </div>
+                            ${idx < STATUS_STEPS.length - 1 ? `<div class="w-0.5 h-6 ${idx < p.statusIndex ? 'bg-mkred-600' : 'bg-zinc-800'}"></div>` : ''}
+                        </div>
+                        <div class="pt-0.5">
+                            <div class="text-sm font-bold ${isDone ? 'text-white' : 'text-zinc-500'}">${step}</div>
+                            <div class="text-xs text-zinc-400">${p.timestamps[idx] || 'Scheduled'}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getPartnerMetrics(partnerId) {
+            const partnerParcels = shipments.filter(s => s.partnerId === partnerId);
+            const totalParcels = partnerParcels.length;
+            const totalAmount = partnerParcels.reduce((sum, s) => sum + (Number(s.amountRs) || 0), 0);
+            const paidAmount = partnerParcels.filter(s => s.paymentStatus === 'Paid').reduce((sum, s) => sum + (Number(s.amountRs) || 0), 0);
+            const pendingAmount = totalAmount - paidAmount;
+            return { partnerParcels, totalParcels, totalAmount, paidAmount, pendingAmount };
+        }
+
+        function renderPartnersView() {
+            const cardsGrid = document.getElementById('partner-cards-grid');
+            const ledgerContainer = document.getElementById('partner-ledger-container');
+            const countBadge = document.getElementById('partners-count-badge');
+            if (!cardsGrid || !ledgerContainer) return;
+
+            countBadge.textContent = `${partners.length} Partners`;
+
+            cardsGrid.innerHTML = partners.map(pt => {
+                const metrics = getPartnerMetrics(pt.id);
+                const isSelected = pt.id === activePartnerId;
+                return `
+                    <div onclick="selectPartnerProfile('${pt.id}')" class="cursor-pointer rounded-2xl p-5 border transition-all ${
+                        isSelected
+                            ? 'bg-gradient-to-br from-zinc-900 to-black border-mkred-500 shadow-lg shadow-mkred-600/15'
+                            : 'bg-obsidian-900 border-zinc-800 hover:border-zinc-700'
+                    }">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-3">
+                                <div class="w-11 h-11 rounded-xl ${isSelected ? 'bg-mkred-600 text-white' : 'bg-zinc-800 text-zinc-300'} font-extrabold flex items-center justify-center text-sm border border-zinc-700">
+                                    ${pt.name.slice(0, 2).toUpperCase()}
+                                </div>
+                                <div>
+                                    <h3 class="font-extrabold text-white text-base">${pt.name}</h3>
+                                    <p class="text-xs text-zinc-400">${pt.category}</p>
+                                </div>
+                            </div>
+                            ${isSelected ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-mkred-600 text-white">ACTIVE</span>' : ''}
+                        </div>
+
+                        <div class="mt-4 pt-3 border-t border-zinc-800/80 grid grid-cols-2 gap-2">
+                            <div>
+                                <div class="text-[11px] text-zinc-500 uppercase font-semibold">Parcels Sent</div>
+                                <div class="font-mono text-base font-extrabold text-white">${metrics.totalParcels}</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-[11px] text-zinc-500 uppercase font-semibold">Payment Total</div>
+                                <div class="font-mono text-base font-extrabold text-mkred-400">Rs ${metrics.totalAmount.toLocaleString()}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const activePartner = partners.find(pt => pt.id === activePartnerId) || partners[0];
+            const m = getPartnerMetrics(activePartner.id);
+
+            ledgerContainer.innerHTML = `
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-zinc-800">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-zinc-700">${activePartner.id}</span>
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-white">${activePartner.name}</h2>
+                            <span class="text-xs text-zinc-400">• ${activePartner.category}</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-4 mt-2 text-xs text-zinc-400">
+                            <span class="font-mono text-zinc-300 flex items-center gap-1"><i data-lucide="phone" class="w-3.5 h-3.5 text-mkred-500"></i> ${activePartner.phone}</span>
+                            <span>Partner Since: <strong class="text-zinc-200">${activePartner.joinedDate}</strong></span>
+                        </div>
+                    </div>
+                    <button onclick="sendPartnerStatementWhatsApp('${activePartner.id}')" class="bg-[#25D366] hover:bg-[#20bd5a] text-black font-extrabold px-4 py-2.5 rounded-xl text-xs sm:text-sm transition flex items-center gap-2 shadow">
+                        <i data-lucide="message-circle" class="w-4 h-4"></i>
+                        Send Statement via WhatsApp
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                    <div class="bg-black rounded-xl p-4 border border-zinc-800">
+                        <div class="text-[11px] uppercase tracking-wider text-zinc-500 font-bold">Total Parcels Sent</div>
+                        <div class="font-mono text-2xl font-extrabold text-white mt-1">${m.totalParcels}</div>
+                    </div>
+                    <div class="bg-black rounded-xl p-4 border border-zinc-800">
+                        <div class="text-[11px] uppercase tracking-wider text-emerald-400 font-bold">Settled / Paid</div>
+                        <div class="font-mono text-2xl font-extrabold text-emerald-400 mt-1">Rs ${m.paidAmount.toLocaleString()}</div>
+                    </div>
+                    <div class="bg-black rounded-xl p-4 border border-zinc-800">
+                        <div class="text-[11px] uppercase tracking-wider text-amber-400 font-bold">Pending / COD Due</div>
+                        <div class="font-mono text-2xl font-extrabold text-amber-400 mt-1">Rs ${m.pendingAmount.toLocaleString()}</div>
+                    </div>
+                    <div class="bg-gradient-to-br from-mkred-600/20 to-black rounded-xl p-4 border border-mkred-500/40">
+                        <div class="text-[11px] uppercase tracking-wider text-mkred-300 font-bold">Overall Payment Total</div>
+                        <div class="font-mono text-2xl font-extrabold text-white mt-1">Rs ${m.totalAmount.toLocaleString()}</div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-bold text-white text-base">Itemized Parcels Sent by ${activePartner.name}</h3>
+                        <span class="text-xs text-zinc-400">Click payment badge to toggle Paid / Pending</span>
+                    </div>
+
+                    ${m.partnerParcels.length === 0 ? `
+                        <div class="bg-black rounded-xl p-8 text-center border border-zinc-800 space-y-2">
+                            <p class="text-sm font-semibold text-zinc-300">No parcels recorded for ${activePartner.name} yet.</p>
+                            <button onclick="switchTab('book')" class="text-xs font-bold text-mkred-400 hover:underline">+ Book first parcel for this partner</button>
+                        </div>
+                    ` : `
+                        <div class="overflow-x-auto rounded-xl border border-zinc-800 bg-black">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-zinc-800 text-[11px] uppercase tracking-wider text-zinc-400 bg-zinc-950">
+                                        <th class="py-3 px-4">Tracking ID & Date</th>
+                                        <th class="py-3 px-4">Recipient & Destination</th>
+                                        <th class="py-3 px-4">Parcel Item</th>
+                                        <th class="py-3 px-4">Delivery Status</th>
+                                        <th class="py-3 px-4">Amount (Rs)</th>
+                                        <th class="py-3 px-4">Payment</th>
+                                        <th class="py-3 px-4 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-zinc-800/80 text-xs">
+                                    ${m.partnerParcels.map(s => `
+                                        <tr class="hover:bg-zinc-900/60 transition">
+                                            <td class="py-3.5 px-4 whitespace-nowrap">
+                                                <div class="font-mono font-bold text-mkred-400">${s.id}</div>
+                                                <div class="text-[11px] text-zinc-500 mt-0.5">${s.dateSent}</div>
+                                            </td>
+                                            <td class="py-3.5 px-4">
+                                                <div class="font-bold text-white">${s.customerName}</div>
+                                                <div class="text-[11px] text-zinc-400 max-w-[200px] truncate">${s.dropoff}</div>
+                                            </td>
+                                            <td class="py-3.5 px-4 text-zinc-300 max-w-[180px]">
+                                                <div class="truncate">${s.description}</div>
+                                            </td>
+                                            <td class="py-3.5 px-4 whitespace-nowrap">
+                                                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${
+                                                    s.statusIndex === 4 ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-zinc-800 text-zinc-200 border border-zinc-700'
+                                                }">
+                                                    ${STATUS_STEPS[s.statusIndex]}
+                                                </span>
+                                            </td>
+                                            <td class="py-3.5 px-4 whitespace-nowrap font-mono font-extrabold text-white">
+                                                Rs ${(Number(s.amountRs) || 0).toLocaleString()}
+                                            </td>
+                                            <td class="py-3.5 px-4 whitespace-nowrap">
+                                                <button onclick="toggleParcelPaymentStatus('${s.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition flex items-center gap-1 ${
+                                                    s.paymentStatus === 'Paid' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30' : 'bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30'
+                                                }">
+                                                    ${s.paymentStatus === 'Paid' ? '✓ Paid' : '⏳ Pending'}
+                                                </button>
+                                            </td>
+                                            <td class="py-3.5 px-4 whitespace-nowrap text-right">
+                                                <button onclick="selectParcelAndTrack('${s.id}')" class="px-3 py-1.5 rounded-lg bg-mkred-600 hover:bg-mkred-500 text-white font-bold text-[11px] transition">
+                                                    Track on Map
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    `}
+                </div>
+            `;
+        }
+
+        function selectPartnerProfile(id) {
+            activePartnerId = id;
+            renderPartnersView();
+            lucide.createIcons();
+        }
+
+        function openPartnerFromParcel() {
+            const p = getActiveParcel();
+            if (p && p.partnerId) activePartnerId = p.partnerId;
+            switchTab('partners');
+        }
+
+        function toggleNewPartnerForm(force = null) {
+            const panel = document.getElementById('new-partner-panel');
+            if (!panel) return;
+            if (force === true) panel.classList.remove('hidden');
+            else if (force === false) panel.classList.add('hidden');
+            else panel.classList.toggle('hidden');
+        }
+
+        function createNewPartner(e) {
+            e.preventDefault();
+            const name = document.getElementById('partner-name-input').value.trim();
+            const phone = document.getElementById('partner-phone-input').value.trim();
+            const category = document.getElementById('partner-category-input').value.trim();
+
+            const newId = `PRT-0${partners.length + 1}`;
+            partners.push({ id: newId, name, phone, category, joinedDate: "Dec 2026" });
+            activePartnerId = newId;
+            e.target.reset();
+            document.getElementById('partner-phone-input').value = '+230 5';
+            toggleNewPartnerForm(false);
+            renderAll();
+            showToast(`Partner "${name}" created!`, 'success');
+        }
+
+        function toggleParcelPaymentStatus(id) {
+            const p = shipments.find(s => s.id === id);
+            if (!p) return;
+            p.paymentStatus = p.paymentStatus === 'Paid' ? 'Pending' : 'Paid';
+            renderAll();
+            showToast(`${p.id} marked as ${p.paymentStatus}`, 'info');
+        }
+
+        function sendPartnerStatementWhatsApp(id) {
+            const pt = partners.find(p => p.id === id);
+            if (!pt) return;
+            const m = getPartnerMetrics(id);
+            const cleanPhone = sanitizePhone(pt.phone);
+            const itemLines = m.partnerParcels.map((s, i) => `${i + 1}. *${s.id}* → ${s.customerName} (${STATUS_STEPS[s.statusIndex]}) — *Rs ${s.amountRs}* [${s.paymentStatus}]`).join('\n');
+            const message = `Hello *${pt.name}*! 📦\n\nHere is your *MK Delivery* Partner Statement:\n\n${itemLines || 'No parcels yet.'}\n\n📊 *Summary:*\n• Total Parcels: *${m.totalParcels}*\n• Paid: *Rs ${m.paidAmount.toLocaleString()}*\n• Pending: *Rs ${m.pendingAmount.toLocaleString()}*\n• *Total: Rs ${m.totalAmount.toLocaleString()}*`;
+            window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
+        }
+
+        function populateBookingPartnerDropdown() {
+            const select = document.getElementById('book-partner');
+            if (!select) return;
+            const val = select.value;
+            select.innerHTML = partners.map(pt => `<option value="${pt.id}">${pt.name} (${pt.id})</option>`).join('');
+            if (val) select.value = val;
+        }
+
+        function renderCustomerDirectory() {
+            const listEl = document.getElementById('customer-directory-list');
+            const countBadge = document.getElementById('customer-count-badge');
+            if (!listEl) return;
+            countBadge.textContent = `${shipments.length} Customers`;
+
+            listEl.innerHTML = shipments.map(s => {
+                const partner = partners.find(pt => pt.id === s.partnerId);
+                return `
+                    <div class="bg-black p-3.5 rounded-xl border border-zinc-800 hover:border-zinc-700 transition flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-full bg-zinc-800 border border-zinc-700 text-white font-bold flex items-center justify-center text-xs">
+                                ${s.customerName.slice(0, 2).toUpperCase()}
+                            </div>
+                            <div>
+                                <div class="font-bold text-white text-sm">${s.customerName}</div>
+                                <div class="text-[11px] text-zinc-400 font-mono">${s.phone} • <span class="text-mkred-400">${s.id}</span></div>
+                                <div class="text-[10px] text-zinc-500">${partner ? partner.name : 'Partner'} • Rs ${s.amountRs}</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="selectParcelAndTrack('${s.id}')" class="p-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-bold" title="Track on Map">
+                                <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="sendWhatsAppFor('${s.id}')" class="p-2 rounded-lg bg-[#25D366]/20 hover:bg-[#25D366]/30 text-[#25D366] text-xs font-bold" title="WhatsApp Customer">
+                                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="launchAndroidAutoFor('${s.id}')" class="p-2 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-400 text-xs font-bold" title="Android Auto Link">
+                                <i data-lucide="navigation" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderAndroidAutoCockpit() {
+            const p = getActiveParcel();
+            document.getElementById('aa-parcel-id').textContent = p.id;
+            document.getElementById('aa-destination-title').textContent = p.dropoff;
+            document.getElementById('aa-customer-info').innerHTML = `Recipient: <strong class="text-white">${p.customerName}</strong> • <span class="font-mono text-emerald-400">${p.phone}</span>`;
+            document.getElementById('aa-lat').textContent = p.dropoffCoords[0];
+            document.getElementById('aa-lng').textContent = p.dropoffCoords[1];
+            document.getElementById('aa-eta').textContent = p.statusIndex === 4 ? 'Arrived' : `${p.etaMinutes} mins`;
+            document.getElementById('aa-deeplink-input').value = buildAndroidAutoUrl(p);
+
+            const stopList = document.getElementById('driver-stop-list');
+            stopList.innerHTML = shipments.map(s => `
+                <button onclick="selectParcel('${s.id}'); switchTab('driver');" class="w-full text-left p-2.5 rounded-xl text-xs font-semibold border transition ${
+                    s.id === activeParcelId ? 'bg-sky-500/15 border-sky-500 text-white' : 'bg-obsidian-900 border-zinc-800 text-zinc-300 hover:bg-zinc-800'
+                }">
+                    <div class="flex items-center justify-between font-mono font-bold text-mkred-400">
+                        <span>${s.id}</span>
+                        <span>${STATUS_STEPS[s.statusIndex]}</span>
+                    </div>
+                    <div class="truncate text-zinc-400 mt-0.5">${s.customerName} • ${s.dropoff}</div>
+                </button>
+            `).join('');
+        }
+
+        function createNewBooking(e) {
+            e.preventDefault();
+            const partnerId = document.getElementById('book-partner').value || partners[0].id;
+            const amountRs = parseFloat(document.getElementById('book-amount').value) || 0;
+            const paymentStatus = document.getElementById('book-payment-status').value || 'Paid';
+            const name = document.getElementById('book-name').value.trim();
+            const phone = document.getElementById('book-phone').value.trim();
+            const waOptIn = document.getElementById('book-wa-optin').checked;
+            const pickupRaw = document.getElementById('book-pickup-preset').value;
+            const [pickupAddr, pickupCoordStr] = pickupRaw.split('|');
+            const pickupCoords = pickupCoordStr.split(',').map(Number);
+            const dropoffAddr = document.getElementById('book-dropoff-text').value.trim();
+            const lat = parseFloat(document.getElementById('book-lat').value);
+            const lng = parseFloat(document.getElementById('book-lng').value);
+            const desc = document.getElementById('book-desc').value.trim();
+            const priority = document.getElementById('book-priority').value;
+
+            const newId = `MK-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+            const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            const newShipment = {
+                id: newId,
+                partnerId,
+                dateSent: new Date().toISOString().split('T')[0],
+                amountRs,
+                paymentStatus,
+                customerName: name,
+                phone,
+                waOptIn,
+                pickup: pickupAddr,
+                pickupCoords,
+                dropoff: dropoffAddr,
+                dropoffCoords: [lat, lng],
+                description: `${desc} • ${priority}`,
+                priority,
+                statusIndex: 1,
+                driver: "Ashwin Ramkissoon • Van 7721 NV 25",
+                etaMinutes: 25,
+                speedKmh: 50,
+                progress: 0.15,
+                timestamps: [
+                    `${nowTime} - Order Booked Online`,
+                    `${nowTime} - Assigned & Picked Up at Hub`,
+                    "Departing for Route",
+                    "Estimated Soon",
+                    "Pending Delivery"
+                ]
+            };
+
+            shipments.unshift(newShipment);
+            activeParcelId = newId;
+            activePartnerId = partnerId;
+            e.target.reset();
+            document.getElementById('book-phone').value = '+230 5';
+            document.getElementById('book-amount').value = '250';
+
+            renderAll();
+            switchTab('track');
+            updateMapForParcel(newShipment, true);
+            showToast(`Parcel ${newId} booked successfully!`, 'success');
+        }
+
+        function applyPresetDropoff() {
+            const val = document.getElementById('book-dropoff-preset').value;
+            if (val === 'custom') {
+                document.getElementById('book-dropoff-text').value = '';
+                document.getElementById('book-dropoff-text').focus();
+                return;
+            }
+            const [addr, coords] = val.split('|');
+            const [lat, lng] = coords.split(',');
+            document.getElementById('book-dropoff-text').value = addr;
+            document.getElementById('book-lat').value = lat;
+            document.getElementById('book-lng').value = lng;
+        }
+
+        function buildAndroidAutoUrl(parcel) {
+            return `https://www.google.com/maps/dir/?api=1&destination=${parcel.dropoffCoords[0]},${parcel.dropoffCoords[1]}&travelmode=driving`;
+        }
+
+        function launchAndroidAuto() {
+            launchAndroidAutoFor(activeParcelId);
+        }
+
+        function launchAndroidAutoFor(id) {
+            const p = shipments.find(s => s.id === id) || getActiveParcel();
+            window.open(buildAndroidAutoUrl(p), '_blank', 'noopener,noreferrer');
+            showToast(`Sending ${p.dropoff} to Android Auto...`, 'success');
+        }
+
+        function launchGeoIntent() {
+            const p = getActiveParcel();
+            window.location.href = `geo:${p.dropoffCoords[0]},${p.dropoffCoords[1]}?q=${p.dropoffCoords[0]},${p.dropoffCoords[1]}(MK Delivery)`;
+            showToast(`Triggering geo: intent...`, 'info');
+        }
+
+        function copyAndroidAutoLink() {
+            copyToClipboard(buildAndroidAutoUrl(getActiveParcel()), 'Android Auto navigation link copied!');
+        }
+
+        function sanitizePhone(phone) {
+            return phone.replace(/[^0-9]/g, '');
+        }
+
+        function sendWhatsAppLiveStatus() {
+            sendWhatsAppFor(activeParcelId);
+        }
+
+        function sendWhatsAppFor(id) {
+            const p = shipments.find(s => s.id === id) || getActiveParcel();
+            const message = `Hello ${p.customerName}! 🚚\n\nYour *MK Delivery* parcel (*${p.id}*) is currently *${STATUS_STEPS[p.statusIndex]}*.\n\n📍 Drop-off: ${p.dropoff}\n⏱️ ETA: ${p.etaMinutes} mins\n🗺️ Live Link: ${buildAndroidAutoUrl(p)}`;
+            window.open(`https://wa.me/${sanitizePhone(p.phone)}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
+        }
+
+        function chatCustomerWhatsApp() {
+            const p = getActiveParcel();
+            window.open(`https://wa.me/${sanitizePhone(p.phone)}?text=${encodeURIComponent(`Hello ${p.customerName}, regarding MK Delivery parcel ${p.id}:`)}`, '_blank', 'noopener,noreferrer');
+        }
+
+        function openSupportWhatsApp() {
+            window.open(`https://wa.me/${MK_DISPATCH_PHONE}?text=${encodeURIComponent("Hello MK Delivery Dispatch! I need support.")}`, '_blank', 'noopener,noreferrer');
+        }
+
+        function sendCustomSupportWhatsApp() {
+            const msg = document.getElementById('wa-custom-msg').value.trim() || "Hello MK Delivery!";
+            window.open(`https://wa.me/${MK_DISPATCH_PHONE}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+        }
+
+        function copyTikTokLink() {
+            copyToClipboard(MK_TIKTOK_URL, 'MK Delivery TikTok link (@mkdelivery) copied!');
+        }
+
+        function copyTrackingNumber() {
+            copyToClipboard(getActiveParcel().id, `Tracking ID copied!`);
+        }
+
+        function copyToClipboard(text, msg) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast(msg, 'success');
+            } catch (err) {
+                showToast('Copy failed', 'error');
+            }
+            document.body.removeChild(ta);
+        }
+
+        function advanceParcelStatus() {
+            const p = getActiveParcel();
+            if (p.statusIndex < 4) {
+                p.statusIndex++;
+                if (p.statusIndex === 4) {
+                    p.progress = 1.0;
+                    p.etaMinutes = 0;
+                }
+                updateMapForParcel(p, false);
+                renderAll();
+                showToast(`Parcel updated to: ${STATUS_STEPS[p.statusIndex]}`, 'success');
+            } else {
+                showToast(`Parcel is already Delivered!`, 'info');
+            }
+        }
+
+        function switchTab(tabName) {
+            const tabs = ['track', 'partners', 'book', 'driver', 'social'];
+            tabs.forEach(t => {
+                const el = document.getElementById(`tab-${t}`);
+                if (el) el.classList.add('hidden');
+                const deskBtn = document.getElementById(`nav-${t}`);
+                if (deskBtn) deskBtn.className = "nav-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold transition-all text-zinc-400 hover:text-white hover:bg-zinc-800";
+                const mobBtn = document.getElementById(`mob-${t}`);
+                if (mobBtn) mobBtn.className = "mob-nav-btn flex-shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-obsidian-900 border border-zinc-800 text-zinc-300";
+            });
+
+            const activeTab = document.getElementById(`tab-${tabName}`);
+            if (activeTab) activeTab.classList.remove('hidden');
+
+            const activeDesk = document.getElementById(`nav-${tabName}`);
+            if (activeDesk) activeDesk.className = "nav-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-bold transition-all bg-mkred-600 text-white shadow-lg shadow-mkred-600/25";
+
+            const activeMob = document.getElementById(`mob-${tabName}`);
+            if (activeMob) activeMob.className = "mob-nav-btn flex-shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-mkred-600 text-white";
+
+            if (tabName === 'track' && map) {
+                setTimeout(() => {
+                    map.invalidateSize();
+                    updateMapForParcel(getActiveParcel(), true);
+                }, 100);
+            }
+            lucide.createIcons();
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgColors = {
+                success: 'bg-obsidian-900 border-mkred-500 text-white',
+                error: 'bg-rose-950 border-rose-500 text-white',
+                info: 'bg-obsidian-900 border-sky-400 text-white'
+            };
+            toast.className = `pointer-events-auto border-l-4 border border-zinc-800 ${bgColors[type] || bgColors.info} px-4 py-3 rounded-xl shadow-2xl text-xs sm:text-sm font-semibold flex items-center justify-between gap-3`;
+            toast.innerHTML = `<span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+    </script>
+</body>
+</html>
